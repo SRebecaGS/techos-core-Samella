@@ -68,9 +68,15 @@ async function carregarOrdens() {
       (os) => `
       <tr>
         <td>#${os.id}</td>
+<<<<<<< HEAD
         <td>${os.cliente_nome || os.cliente_id}</td>
         <td>${os.equipamento_modelo || os.equipamento_id}</td>
         <td>${os.descricao_defeito}</td>
+=======
+        <td>${os.clienteId}</td>
+        <td>${os.equipamentoId}</td>
+        <td>${os.descricaoDefeito}</td>
+>>>>>>> feature/api-rest-frontend
         <td>${os.status}</td>
       </tr>`
     )
