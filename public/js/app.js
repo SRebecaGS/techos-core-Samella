@@ -1,4 +1,4 @@
-const API_URL = '/api';
+const API = 'api.php';
 
 const loginSection = document.getElementById('loginSection');
 const appSection = document.getElementById('appSection');
@@ -8,9 +8,11 @@ const loginMsg = document.getElementById('loginMsg');
 const osForm = document.getElementById('osForm');
 const osTableBody = document.getElementById('osTableBody');
 
-function atualizarTela() {
-  const token = localStorage.getItem('techos_token');
-  if (token) {
+async function verificarSessao() {
+  const res = await fetch(`${API}?rota=sessao`);
+  const data = await res.json();
+
+  if (data.autenticado) {
     loginSection.classList.add('hidden');
     appSection.classList.remove('hidden');
     btnLogout.classList.remove('hidden');
@@ -29,7 +31,7 @@ loginForm.addEventListener('submit', async (e) => {
   const email = document.getElementById('email').value;
   const senha = document.getElementById('senha').value;
 
-  const res = await fetch(`${API_URL}/auth/login`, {
+  const res = await fetch(`${API}?rota=login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, senha })
@@ -41,24 +43,18 @@ loginForm.addEventListener('submit', async (e) => {
     return;
   }
 
-  localStorage.setItem('techos_token', data.token);
-  atualizarTela();
+  verificarSessao();
 });
 
-btnLogout.addEventListener('click', () => {
-  localStorage.removeItem('techos_token');
-  atualizarTela();
+btnLogout.addEventListener('click', async () => {
+  await fetch(`${API}?rota=logout`, { method: 'POST' });
+  verificarSessao();
 });
 
 async function carregarOrdens() {
-  const token = localStorage.getItem('techos_token');
-  const res = await fetch(`${API_URL}/ordens`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-
-  if (res.status === 401 || res.status === 403) {
-    localStorage.removeItem('techos_token');
-    atualizarTela();
+  const res = await fetch(`${API}?rota=ordens`);
+  if (!res.ok) {
+    verificarSessao();
     return;
   }
 
@@ -68,24 +64,33 @@ async function carregarOrdens() {
       (os) => `
       <tr>
         <td>#${os.id}</td>
-<<<<<<< HEAD
         <td>${os.cliente_nome || os.cliente_id}</td>
         <td>${os.equipamento_modelo || os.equipamento_id}</td>
         <td>${os.descricao_defeito}</td>
-=======
-        <td>${os.clienteId}</td>
-        <td>${os.equipamentoId}</td>
-        <td>${os.descricaoDefeito}</td>
->>>>>>> feature/api-rest-frontend
         <td>${os.status}</td>
+        <td>
+          ${os.status !== 'CONCLUIDA'
+            ? `<button type="button" onclick="concluirOS(${os.id})">Concluir</button>`
+            : 'Finalizada'}
+        </td>
       </tr>`
     )
     .join('');
 }
 
+async function concluirOS(id) {
+  const res = await fetch(`${API}?rota=ordens_status&id=${id}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'CONCLUIDA', valorServico: 120.0 })
+  });
+  if (res.ok) {
+    carregarOrdens();
+  }
+}
+
 osForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const token = localStorage.getItem('techos_token');
 
   const payload = {
     clienteId: Number(document.getElementById('clienteId').value),
@@ -93,19 +98,18 @@ osForm.addEventListener('submit', async (e) => {
     descricaoDefeito: document.getElementById('descricaoDefeito').value
   };
 
-  const res = await fetch(`${API_URL}/ordens`, {
+  const res = await fetch(`${API}?rota=ordens`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   });
 
   if (res.ok) {
     osForm.reset();
+    document.getElementById('clienteId').value = 1;
+    document.getElementById('equipamentoId').value = 1;
     carregarOrdens();
   }
 });
 
-atualizarTela();
+verificarSessao();

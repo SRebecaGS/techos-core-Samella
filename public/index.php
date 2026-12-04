@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TechOS — Gestão de Ordens de Serviço</title>
+  <title>TechOS (PHP) — Gestão de Ordens de Serviço</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header>
-    <h1>TechOS — Assistência Técnica</h1>
+    <h1>TechOS — Assistência Técnica (PHP + MySQL)</h1>
     <button id="btnLogout" class="hidden" style="width: auto;">Sair</button>
   </header>
 
@@ -35,11 +35,11 @@
         <form id="osForm">
           <div class="form-group">
             <label for="clienteId">ID do Cliente</label>
-            <input type="number" id="clienteId" required min="1">
+            <input type="number" id="clienteId" value="1" required min="1">
           </div>
           <div class="form-group">
             <label for="equipamentoId">ID do Equipamento</label>
-            <input type="number" id="equipamentoId" required min="1">
+            <input type="number" id="equipamentoId" value="1" required min="1">
           </div>
           <div class="form-group">
             <label for="descricaoDefeito">Descrição do Defeito</label>
@@ -59,6 +59,7 @@
               <th>Equipamento</th>
               <th>Defeito</th>
               <th>Status</th>
+              <th>Ação</th>
             </tr>
           </thead>
           <tbody id="osTableBody"></tbody>
