@@ -11,7 +11,7 @@ class OrdemServicoController
 {
     public static function listar(?string $status = null): array
     {
-                                                               $pdo = DatabaseSingleton::getInstancia()->getConexao();
+        $pdo = DatabaseSingleton::getInstancia()->getConexao();
 
         $sql = '
             SELECT os.id, os.cliente_id, c.nome AS cliente_nome,
